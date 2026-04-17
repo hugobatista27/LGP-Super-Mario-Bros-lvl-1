@@ -6,6 +6,17 @@ This module initializes the display and creates dictionaries of resources.
 
 import os
 import pygame as pg
+
+# Configurar drivers para container antes da inicialização do pygame
+if 'SDL_AUDIODRIVER' not in os.environ:
+    os.environ['SDL_AUDIODRIVER'] = 'dummy'
+if 'SDL_VIDEODRIVER' not in os.environ:
+    os.environ['SDL_VIDEODRIVER'] = 'x11'
+
+# Forçar renderização por software se não houver GPU
+if 'SDL_RENDER_DRIVER' not in os.environ:
+    os.environ['SDL_RENDER_DRIVER'] = 'software'
+
 from . import tools
 from .import constants as c
 

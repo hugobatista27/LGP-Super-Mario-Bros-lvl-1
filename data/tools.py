@@ -55,9 +55,24 @@ class Control(object):
 
     def event_loop(self, chromosome):
 
-        if self.action_start_time == 0.0:
+        # Modo manual quando chromosome está vazio
+        if len(chromosome) == 0:
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    self.done = True
+                elif event.type == pg.KEYDOWN:
+                    self.toggle_show_fps(event.key)
+                self.state.get_event(event)
+            self.keys = pg.key.get_pressed()
+        elif self.action_start_time == 0.0:
             self.action_start_time = self.current_time
             self.keys = chromosome[self.current_action_idx]
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    self.done = True
+                elif event.type == pg.KEYDOWN:
+                    self.toggle_show_fps(event.key)
+                self.state.get_event(event)
         elif self.current_time - self.action_start_time > chromosome[self.current_action_idx+1]:
             self.current_action_idx += 2
             if self.current_action_idx <= len(chromosome)-1:
@@ -66,17 +81,12 @@ class Control(object):
                 self.keys = chromosome[self.current_action_idx]
             else:
                 self.done = True
-
-
-        for event in pg.event.get():
-            if event.type == pg.QUIT:
-                self.done = True
-            elif event.type == pg.KEYDOWN:
-                # self.keys = pg.key.get_pressed()
-                self.toggle_show_fps(event.key)
-            elif event.type == pg.KEYUP:
-                self.keys = pg.key.get_pressed()
-            self.state.get_event(event)
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    self.done = True
+                elif event.type == pg.KEYDOWN:
+                    self.toggle_show_fps(event.key)
+                self.state.get_event(event)
 
 
     def toggle_show_fps(self, key):

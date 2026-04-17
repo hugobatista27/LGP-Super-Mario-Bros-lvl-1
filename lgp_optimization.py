@@ -10,12 +10,12 @@ import cProfile
 from data import marioMain
 
 MIN_INSTRUCTIONS = 20
-MAX_INSTRUCTIONS = 50
-MIN_TIME = 100
-MAX_TIME = 1000
+MAX_INSTRUCTIONS = 1000
+MIN_TIME = 50
+MAX_TIME = 200
 N_COMMANDS = 6
 
-N_GENERATIONS = 10000
+N_GENERATIONS = 100
 POPULATION_SIZE = 10
 TOURNAMENT_SIZE = 2
 ELITISM_SIZE = 1
@@ -27,7 +27,7 @@ MAX_DISTANCE = 100
 SAVE_FREQUENCY = 1
 POPULATION_FOLDER = 'populations'
 
-DRAW_FRAMES = True
+DRAW_FRAMES = True ## Desativar depois
 
 
 def initialize_population():
@@ -112,7 +112,6 @@ def perform_elitism(population, best_chromosome):
 
 # Run game in this function
 def decode_chromosome(chromosome):
-    chromosome = [6, 500, 4, 2000, 2, 200, 4, 1350, 2, 200, 4, 1300, 2, 200, 4, 1000]
     distance, time = marioMain.mainMario(chromosome, redraw=DRAW_FRAMES)
     return distance, time
 
@@ -121,15 +120,15 @@ def main():
     time = 0
     print('- Enter a name of the population \n- If the name already exists the population will be loaded '
           '\n- Otherwise a new population will be created with the selected name')
-    population_name = raw_input()
+    population_name = input()
     file_path = os.path.join(POPULATION_FOLDER, '{}.txt'.format(population_name))
 
     if os.path.isfile(file_path):
         population = []
-        with open(file_path, 'rb') as csv_file:
+        with open(file_path, 'r') as csv_file:
             reader = csv.reader(csv_file, delimiter=';')
             for row in reader:
-                population.append(map(int, row))
+                population.append(list(map(int, row)))
     else:
         population = initialize_population()
 
@@ -176,7 +175,7 @@ def main():
                 except OSError as exc:  # Guard against race condition
                     if exc.errno != errno.EEXIST:
                         raise
-            with open(file_path, 'wb') as csv_file:
+            with open(file_path, 'w', newline='') as csv_file:
                 writer = csv.writer(csv_file, delimiter=';')
                 for row in population:
                     writer.writerow(row)
